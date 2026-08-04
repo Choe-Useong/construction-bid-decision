@@ -1,0 +1,36 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Downloaded procurement data and attachments
+data/
+downloads/
+attachments/
+tmp/
+*.csv
+*.parquet
+*.xlsx
+*.xls
+*.hwp
+*.hwpx
+*.pdf
+*.zip
+*.db
+*.sqlite
+*.sqlite3
+
+# Editor and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
