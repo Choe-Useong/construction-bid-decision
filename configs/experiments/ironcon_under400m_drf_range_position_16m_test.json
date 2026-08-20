@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "experiment_name": "ironcon_under400m_drf_range_position_16m_test",
+  "data": {
+    "model_base": "data/derived/model_base.parquet",
+    "train_end_exclusive": "2025-01-01",
+    "validation_end_exclusive": "2025-04-01"
+  },
+  "scope": {
+    "name": "ironcon_under400m",
+    "required_license": "철근ㆍ콘크리트공사업/4994",
+    "max_estimated_price_exclusive": 400000000
+  },
+  "model": {
+    "type": "drf",
+    "target_coordinate": "floor_range_position",
+    "final_estimators": 500,
+    "random_state": 42
+  },
+  "tuning": {
+    "method": "optuna_tpe",
+    "validation_method": "kfold",
+    "folds": 5,
+    "shuffle": true,
+    "fold_random_state": 42,
+    "trials": 100,
+    "search_estimators": 75,
+    "confirm_top": 5,
+    "confirm_estimators": 300,
+    "confirm_seeds": 3,
+    "bandwidth_pairs": 1000000,
+    "batch_size": 256,
+    "search_space": {
+      "min_samples_leaf": {
+        "type": "int",
+        "low": 20,
+        "high": 250,
+        "log": true
+      },
+      "alpha": {
+        "type": "float",
+        "low": 0.01,
+        "high": 0.15,
+        "log": true
+      },
+      "max_cutpoints": {
+        "type": "categorical",
+        "choices": [32, 64, 128, 256, 512]
+      },
+      "subsample": {
+        "type": "float",
+        "low": 0.4,
+        "high": 0.8,
+        "step": 0.05
+      },
+      "honesty_fraction": {
+        "type": "float",
+        "low": 0.25,
+        "high": 0.65,
+        "step": 0.05
+      },
+      "colsample": {
+        "type": "float",
+        "low": 0.4,
+        "high": 1.0,
+        "step": 0.1
+      },
+      "sigma_multiplier": {
+        "type": "float",
+        "low": 0.2,
+        "high": 2.5,
+        "log": true
+      },
+      "n_random_features": {
+        "type": "categorical",
+        "choices": [64, 128, 256]
+      },
+      "license_min_count": {
+        "type": "categorical",
+        "choices": [50, 100, 200]
+      }
+    }
+  },
+  "backtest": {
+    "batch_size": 256,
+    "test_limit": null
+  },
+  "output": {
+    "artifact_root": "artifacts"
+  }
+}

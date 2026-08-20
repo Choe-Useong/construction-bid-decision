@@ -14,6 +14,7 @@ __pycache__/
 
 # Downloaded procurement data and attachments
 data/
+artifacts/
 downloads/
 attachments/
 tmp/

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "experiment_name": "ironcon_under400m_drf",
+  "data": {
+    "model_base": "data/derived/model_base.parquet",
+    "train_end_exclusive": "2026-04-01",
+    "validation_end_exclusive": "2026-06-01"
+  },
+  "scope": {
+    "name": "ironcon_under400m",
+    "required_license": "철근ㆍ콘크리트공사업/4994",
+    "max_estimated_price_exclusive": 400000000
+  },
+  "model": {
+    "type": "drf",
+    "final_estimators": 300,
+    "random_state": 42
+  },
+  "tuning": {
+    "method": "optuna_tpe",
+    "trials": 30,
+    "search_estimators": 75,
+    "confirm_top": 3,
+    "confirm_estimators": 300,
+    "confirm_seeds": 3,
+    "bandwidth_pairs": 1000000,
+    "batch_size": 256,
+    "search_space": {
+      "min_samples_leaf": {
+        "type": "int",
+        "low": 20,
+        "high": 250,
+        "log": true
+      },
+      "alpha": {
+        "type": "float",
+        "low": 0.01,
+        "high": 0.15,
+        "log": true
+      },
+      "max_cutpoints": {
+        "type": "categorical",
+        "choices": [32, 64, 128, 256]
+      },
+      "subsample": {
+        "type": "float",
+        "low": 0.4,
+        "high": 0.8,
+        "step": 0.05
+      },
+      "honesty_fraction": {
+        "type": "float",
+        "low": 0.35,
+        "high": 0.65,
+        "step": 0.05
+      },
+      "colsample": {
+        "type": "float",
+        "low": 0.4,
+        "high": 1.0,
+        "step": 0.1
+      },
+      "sigma_multiplier": {
+        "type": "float",
+        "low": 0.5,
+        "high": 2.0,
+        "log": true
+      },
+      "n_random_features": {
+        "type": "categorical",
+        "choices": [64, 128, 256]
+      },
+      "license_min_count": {
+        "type": "categorical",
+        "choices": [50, 100, 200]
+      }
+    }
+  },
+  "backtest": {
+    "batch_size": 256,
+    "test_limit": null
+  },
+  "output": {
+    "artifact_root": "artifacts"
+  }
+}
