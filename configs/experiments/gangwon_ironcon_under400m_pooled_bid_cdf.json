@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "experiment_name": "gangwon_ironcon_under400m_pooled_bid_cdf",
+  "data": {
+    "bidder_events": "data/derived/bidder_events.parquet",
+    "train_end_exclusive": "2026-01-01",
+    "validation_end_exclusive": "2026-04-01"
+  },
+  "scope": {
+    "required_license": "철근ㆍ콘크리트공사업/4994",
+    "training_region_prefix": "강원",
+    "evaluation_region_prefix": "강원",
+    "max_estimated_price_exclusive": 400000000,
+    "reserve_range_tolerance_pct": 0.02
+  },
+  "distribution": {
+    "type": "pooled_single_competitor_cdf",
+    "bandwidth": null,
+    "floor_samples": 4096,
+    "grid_min": 0.0,
+    "grid_max": 1.0,
+    "grid_step": 0.001,
+    "random_state": 42
+  },
+  "competition": {
+    "fixed_counts": [1, 2, 5, 10, 20, 50, 100],
+    "empirical_minimum": 2,
+    "empirical_maximum": 1000,
+    "pgf_grid_size": 10001,
+    "oracle_actual_n": true
+  },
+  "backtest": {
+    "baseline_position": 0.319,
+    "bootstrap_resamples": 10000
+  },
+  "output": {
+    "artifact_root": "artifacts/runs/pooled_bid_cdf_baseline"
+  }
+}

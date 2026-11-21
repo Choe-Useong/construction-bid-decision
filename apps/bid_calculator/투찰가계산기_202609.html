@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>투찰가 계산기</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      background: #f4f6f8;
+      color: #17202a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background: #f4f6f8;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .shell {
+      width: min(100% - 32px, 520px);
+      margin: 0 auto;
+      padding: 48px 0 64px;
+    }
+
+    .header {
+      margin-bottom: 24px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 750;
+      letter-spacing: 0;
+    }
+
+    .admin-toggle {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 0 12px;
+      border: 1px solid #cbd2d9;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #3f4b57;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .admin-toggle:hover {
+      background: #eef1f4;
+    }
+
+    .scope {
+      margin: 0;
+      color: #66717d;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .calculator {
+      overflow: hidden;
+      border: 1px solid #dce1e6;
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(23, 32, 42, 0.07);
+    }
+
+    .form {
+      display: grid;
+      gap: 22px;
+      padding: 28px;
+    }
+
+    .admin-panel {
+      padding: 20px 28px;
+      border-bottom: 1px solid #dce1e6;
+      background: #eef3f7;
+    }
+
+    .admin-panel[hidden] {
+      display: none;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .admin-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .admin-status {
+      min-height: 18px;
+      margin: 0;
+      color: #376147;
+      font-size: 12px;
+    }
+
+    .admin-apply {
+      min-height: 38px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 6px;
+      background: #405366;
+      color: #ffffff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .admin-apply:hover {
+      background: #2f4152;
+    }
+
+    .field {
+      min-width: 0;
+    }
+
+    label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 8px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .hint {
+      color: #7a8591;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .input-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      min-height: 52px;
+      border: 1px solid #cbd2d9;
+      border-radius: 6px;
+      background: #ffffff;
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .input-wrap:focus-within {
+      border-color: #1473e6;
+      box-shadow: 0 0 0 3px rgba(20, 115, 230, 0.12);
+    }
+
+    input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      padding: 13px 4px 13px 14px;
+      background: transparent;
+      color: #17202a;
+      font-size: 18px;
+      font-weight: 650;
+      text-align: right;
+      letter-spacing: 0;
+    }
+
+    .suffix {
+      min-width: 42px;
+      padding: 0 14px 0 8px;
+      color: #58636f;
+      font-size: 14px;
+    }
+
+    .amount-words {
+      min-height: 20px;
+      margin: 6px 2px 0;
+      color: #687480;
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: right;
+    }
+
+    fieldset {
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    legend {
+      width: 100%;
+      margin-bottom: 8px;
+      padding: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      min-height: 48px;
+      padding: 3px;
+      border: 1px solid #cbd2d9;
+      border-radius: 6px;
+      background: #eef1f4;
+    }
+
+    .segment {
+      position: relative;
+      min-width: 0;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .segment input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    .segment span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 40px;
+      border-radius: 4px;
+      color: #66717d;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .segment input:checked + span {
+      background: #ffffff;
+      color: #17202a;
+      box-shadow: 0 1px 4px rgba(23, 32, 42, 0.14);
+    }
+
+    .segment input:focus-visible + span {
+      outline: 3px solid rgba(20, 115, 230, 0.25);
+      outline-offset: 1px;
+    }
+
+    .calculate {
+      min-height: 52px;
+      border: 0;
+      border-radius: 6px;
+      background: #17202a;
+      color: #ffffff;
+      cursor: pointer;
+      font-weight: 750;
+    }
+
+    .calculate:hover {
+      background: #263545;
+    }
+
+    .calculate:focus-visible,
+    .copy:focus-visible,
+    .admin-toggle:focus-visible,
+    .admin-apply:focus-visible {
+      outline: 3px solid rgba(20, 115, 230, 0.25);
+      outline-offset: 2px;
+    }
+
+    .error {
+      min-height: 20px;
+      margin: -10px 0 0;
+      color: #b42318;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .result {
+      padding: 28px;
+      border-top: 1px solid #e2e6ea;
+      background: #f8fafb;
+    }
+
+    .result-label {
+      margin: 0 0 8px;
+      color: #66717d;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .result-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .result-amount {
+      min-width: 0;
+      margin: 0;
+      color: #0d5fc3;
+      font-size: clamp(28px, 8vw, 40px);
+      font-weight: 800;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+      letter-spacing: 0;
+    }
+
+    .result-amount.is-empty {
+      color: #929ba4;
+      font-size: 24px;
+      font-weight: 650;
+    }
+
+    .copy {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid #cbd2d9;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #263545;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .copy:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+
+    .result-words {
+      min-height: 22px;
+      margin: 8px 0 0;
+      color: #56616d;
+      font-size: 14px;
+    }
+
+    .result-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid #e2e6ea;
+      color: #66717d;
+      font-size: 13px;
+    }
+
+    .result-meta strong {
+      color: #263545;
+    }
+
+    @media (max-width: 520px) {
+      .shell {
+        width: 100%;
+        padding: 28px 16px 40px;
+      }
+
+      .form,
+      .result,
+      .admin-panel {
+        padding: 22px 18px;
+      }
+
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .result-row {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="header">
+      <div class="header-row">
+        <h1>투찰가 계산기</h1>
+        <button class="admin-toggle" id="admin-toggle" type="button" aria-expanded="false" aria-controls="admin-panel">설정</button>
+      </div>
+      <p class="scope">강원 · 철근콘크리트공사업 · 추정가격 1억원 미만</p>
+    </header>
+
+    <section class="calculator" aria-label="추천 투찰가 계산">
+      <section class="admin-panel" id="admin-panel" aria-label="계산기 설정" hidden>
+        <div class="admin-grid">
+          <div class="field">
+            <label for="admin-q">
+              <span>선택 위치 q</span>
+              <span class="hint">0 초과 1 미만</span>
+            </label>
+            <div class="input-wrap">
+              <input id="admin-q" type="text" inputmode="decimal" autocomplete="off" value="0.344">
+            </div>
+          </div>
+          <div class="field">
+            <label for="admin-default-rate">
+              <span>기본 낙찰하한율</span>
+              <span class="hint">새 계산 기본값</span>
+            </label>
+            <div class="input-wrap">
+              <input id="admin-default-rate" type="text" inputmode="decimal" autocomplete="off" value="89.745">
+              <span class="suffix">%</span>
+            </div>
+          </div>
+        </div>
+        <div class="admin-actions">
+          <p class="admin-status" id="admin-status" aria-live="polite"></p>
+          <button class="admin-apply" id="admin-apply" type="button">설정 적용</button>
+        </div>
+      </section>
+
+      <form class="form" id="calculator-form" novalidate>
+        <div class="field">
+          <label for="basis-amount">
+            <span>기초금액</span>
+            <span class="hint">정수 원</span>
+          </label>
+          <div class="input-wrap">
+            <input id="basis-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+            <span class="suffix">원</span>
+          </div>
+          <p class="amount-words" id="basis-words" aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="a-value-total">
+            <span>A값 합계</span>
+            <span class="hint">미적용 시 0</span>
+          </label>
+          <div class="input-wrap">
+            <input id="a-value-total" type="text" inputmode="numeric" autocomplete="off" value="0">
+            <span class="suffix">원</span>
+          </div>
+          <p class="amount-words" id="a-value-words" aria-live="polite">0원</p>
+        </div>
+
+        <div class="field">
+          <label for="lower-rate">
+            <span>낙찰하한율</span>
+            <span class="hint">공고 표기값</span>
+          </label>
+          <div class="input-wrap">
+            <input id="lower-rate" type="text" inputmode="decimal" autocomplete="off" value="89.745">
+            <span class="suffix">%</span>
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>예비가격 범위</legend>
+          <div class="segmented">
+            <label class="segment">
+              <input type="radio" name="reserveRange" value="3" checked>
+              <span>±3%</span>
+            </label>
+            <label class="segment">
+              <input type="radio" name="reserveRange" value="2">
+              <span>±2%</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <button class="calculate" type="submit">추천 투찰가 계산</button>
+        <p class="error" id="form-error" role="alert" aria-live="polite"></p>
+      </form>
+
+      <section class="result" aria-live="polite">
+        <p class="result-label">추천 투찰금액</p>
+        <div class="result-row">
+          <p class="result-amount is-empty" id="recommended-amount">금액을 입력하세요</p>
+          <button class="copy" id="copy-button" type="button" disabled>금액 복사</button>
+        </div>
+        <p class="result-words" id="result-words"></p>
+        <div class="result-meta">
+          <span>기초금액 대비 <strong id="bid-ratio">-</strong></span>
+          <span>예비가격 범위 <strong id="selected-range">±3%</strong></span>
+          <span>적용 위치 <strong id="strategy-q">q = 0.344</strong></span>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const DEFAULT_STRATEGY_Q = "0.344";
+    const DEFAULT_LOWER_RATE = "89.745";
+    const SETTINGS_STORAGE_KEY = "bid-calculator-admin-settings-v1";
+    const RATE_PERCENT_DENOMINATOR = 100n;
+    const RANGE_PERCENT_DENOMINATOR = 100n;
+
+    const form = document.getElementById("calculator-form");
+    const basisInput = document.getElementById("basis-amount");
+    const aValueInput = document.getElementById("a-value-total");
+    const lowerRateInput = document.getElementById("lower-rate");
+    const basisWords = document.getElementById("basis-words");
+    const aValueWords = document.getElementById("a-value-words");
+    const errorElement = document.getElementById("form-error");
+    const amountElement = document.getElementById("recommended-amount");
+    const resultWords = document.getElementById("result-words");
+    const bidRatioElement = document.getElementById("bid-ratio");
+    const selectedRangeElement = document.getElementById("selected-range");
+    const strategyQElement = document.getElementById("strategy-q");
+    const copyButton = document.getElementById("copy-button");
+    const rangeInputs = Array.from(document.querySelectorAll('input[name="reserveRange"]'));
+    const adminToggle = document.getElementById("admin-toggle");
+    const adminPanel = document.getElementById("admin-panel");
+    const adminQInput = document.getElementById("admin-q");
+    const adminDefaultRateInput = document.getElementById("admin-default-rate");
+    const adminApply = document.getElementById("admin-apply");
+    const adminStatus = document.getElementById("admin-status");
+
+    let currentRecommendedAmount = null;
+    let strategyQ = { numerator: 344n, denominator: 1000n };
+
+    function digitsOnly(raw) {
+      return raw.replaceAll(",", "").replace(/[^0-9]/g, "");
+    }
+
+    function parseWon(raw, label) {
+      const normalized = raw.replaceAll(",", "").trim();
+      if (!/^\d+$/.test(normalized)) {
+        throw new Error(`${label}을 정수 원 단위로 입력하세요.`);
+      }
+      return BigInt(normalized);
+    }
+
+    function parsePositiveDecimal(raw, label) {
+      const normalized = raw.replaceAll(",", "").trim();
+      if (!/^\d+(\.\d+)?$/.test(normalized)) {
+        throw new Error(`${label}을 숫자로 입력하세요.`);
+      }
+      const [integerPart, fractionPart = ""] = normalized.split(".");
+      const denominator = 10n ** BigInt(fractionPart.length);
+      const numerator = BigInt(integerPart + fractionPart);
+      if (numerator <= 0n) {
+        throw new Error(`${label}은 0보다 커야 합니다.`);
+      }
+      if (numerator >= 100n * denominator) {
+        throw new Error(`${label}은 100보다 작아야 합니다.`);
+      }
+      return { numerator, denominator };
+    }
+
+    function parseStrategyQ(raw) {
+      const parsed = parsePositiveDecimal(raw, "선택 위치 q");
+      if (parsed.numerator >= parsed.denominator) {
+        throw new Error("선택 위치 q는 0보다 크고 1보다 작아야 합니다.");
+      }
+      return parsed;
+    }
+
+    function ceilDivide(numerator, denominator) {
+      return (numerator + denominator - 1n) / denominator;
+    }
+
+    function selectedRange() {
+      const selected = rangeInputs.find((input) => input.checked);
+      if (!selected) {
+        throw new Error("예비가격 범위를 선택하세요.");
+      }
+      return BigInt(selected.value);
+    }
+
+    function recommendedAmountFraction(basis, aValue, rate, range) {
+      const plannedDenominator = RANGE_PERCENT_DENOMINATOR * strategyQ.denominator;
+      const rangeStart = -range;
+      const rangeEnd = range;
+      const rangeWidth = rangeEnd - rangeStart;
+      const plannedFactorNumerator = (
+        (RANGE_PERCENT_DENOMINATOR + rangeStart) * strategyQ.denominator
+        + rangeWidth * strategyQ.numerator
+      );
+      const plannedNumerator = basis * plannedFactorNumerator;
+      const differenceNumerator = plannedNumerator - aValue * plannedDenominator;
+      const denominator = plannedDenominator * rate.denominator * RATE_PERCENT_DENOMINATOR;
+      const numerator = aValue * denominator + differenceNumerator * rate.numerator;
+      return { numerator, denominator };
+    }
+
+    function formatWon(value) {
+      return `${value.toLocaleString("ko-KR")}원`;
+    }
+
+    function fourDigitWords(group) {
+      const digits = group.toString().padStart(4, "0").split("").map(Number);
+      const units = ["천", "백", "십", ""];
+      const parts = [];
+      digits.forEach((digit, index) => {
+        if (digit !== 0) {
+          parts.push(`${digit}${units[index]}`);
+        }
+      });
+      return parts.join(" ");
+    }
+
+    function formatKoreanAmount(value) {
+      if (value === 0n) {
+        return "0원";
+      }
+      const largeUnits = ["", "만", "억", "조", "경"];
+      const groups = [];
+      let remaining = value;
+      while (remaining > 0n) {
+        groups.push(Number(remaining % 10000n));
+        remaining /= 10000n;
+      }
+      return groups
+        .map((group, index) => ({ group, index }))
+        .filter(({ group }) => group !== 0)
+        .reverse()
+        .map(({ group, index }) => `${fourDigitWords(group)}${largeUnits[index] ?? ""}`)
+        .join(" ") + " 원";
+    }
+
+    function formatRatioPercent(amount, basis) {
+      const scale = 100000n;
+      const scaled = (amount * 100n * scale + basis / 2n) / basis;
+      const integerPart = scaled / scale;
+      const fractionPart = (scaled % scale).toString().padStart(5, "0");
+      return `${integerPart}.${fractionPart}%`;
+    }
+
+    function formatAmountInput(input, wordsElement) {
+      const normalized = digitsOnly(input.value);
+      if (normalized === "") {
+        input.value = "";
+        wordsElement.textContent = "";
+        return;
+      }
+      const amount = BigInt(normalized);
+      input.value = amount.toLocaleString("ko-KR");
+      wordsElement.textContent = formatKoreanAmount(amount);
+    }
+
+    function invalidateResult() {
+      currentRecommendedAmount = null;
+      amountElement.textContent = "계산 버튼을 누르거나 Enter를 입력하세요";
+      amountElement.classList.add("is-empty");
+      resultWords.textContent = "";
+      bidRatioElement.textContent = "-";
+      copyButton.disabled = true;
+      copyButton.textContent = "금액 복사";
+      errorElement.textContent = "";
+    }
+
+    function saveAdminSettings(q, lowerRate) {
+      try {
+        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ q, lowerRate }));
+      } catch {
+        // 일부 file:// 환경에서는 저장소가 차단될 수 있으며 현재 세션 적용은 유지됩니다.
+      }
+    }
+
+    function applyAdminSettings(qValue, lowerRateValue, persist) {
+      const normalizedQ = qValue.replaceAll(",", "").trim();
+      const normalizedRate = lowerRateValue.replaceAll(",", "").trim();
+      const nextQ = parseStrategyQ(normalizedQ);
+      parsePositiveDecimal(normalizedRate, "기본 낙찰하한율");
+
+      strategyQ = nextQ;
+      adminQInput.value = normalizedQ;
+      adminDefaultRateInput.value = normalizedRate;
+      lowerRateInput.value = normalizedRate;
+      strategyQElement.textContent = `q = ${normalizedQ}`;
+      invalidateResult();
+      if (persist) {
+        saveAdminSettings(normalizedQ, normalizedRate);
+      }
+    }
+
+    function loadAdminSettings() {
+      let q = DEFAULT_STRATEGY_Q;
+      let lowerRate = DEFAULT_LOWER_RATE;
+      try {
+        const stored = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY));
+        if (stored && typeof stored.q === "string" && typeof stored.lowerRate === "string") {
+          q = stored.q;
+          lowerRate = stored.lowerRate;
+        }
+      } catch {
+        q = DEFAULT_STRATEGY_Q;
+        lowerRate = DEFAULT_LOWER_RATE;
+      }
+
+      try {
+        applyAdminSettings(q, lowerRate, false);
+      } catch {
+        applyAdminSettings(DEFAULT_STRATEGY_Q, DEFAULT_LOWER_RATE, false);
+      }
+    }
+
+    adminToggle.addEventListener("click", () => {
+      const willOpen = adminPanel.hidden;
+      adminPanel.hidden = !willOpen;
+      adminToggle.setAttribute("aria-expanded", String(willOpen));
+      adminToggle.textContent = willOpen ? "설정 닫기" : "설정";
+      adminStatus.textContent = "";
+      if (willOpen) {
+        adminQInput.focus();
+      }
+    });
+
+    adminApply.addEventListener("click", () => {
+      adminStatus.textContent = "";
+      try {
+        applyAdminSettings(adminQInput.value, adminDefaultRateInput.value, true);
+        adminStatus.textContent = "설정이 적용되었습니다.";
+      } catch (error) {
+        adminStatus.textContent = error instanceof Error ? error.message : "설정값을 확인하세요.";
+      }
+    });
+
+    adminPanel.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        adminApply.click();
+      }
+    });
+
+    basisInput.addEventListener("input", () => {
+      formatAmountInput(basisInput, basisWords);
+      invalidateResult();
+    });
+    aValueInput.addEventListener("input", () => {
+      formatAmountInput(aValueInput, aValueWords);
+      invalidateResult();
+    });
+    lowerRateInput.addEventListener("input", invalidateResult);
+    rangeInputs.forEach((input) => {
+      input.addEventListener("change", () => {
+        selectedRangeElement.textContent = `±${input.value}%`;
+        invalidateResult();
+      });
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      errorElement.textContent = "";
+
+      try {
+        const basis = parseWon(basisInput.value, "기초금액");
+        const aValue = parseWon(aValueInput.value, "A값 합계");
+        const rate = parsePositiveDecimal(lowerRateInput.value, "낙찰하한율");
+        const range = selectedRange();
+
+        if (basis <= 0n) {
+          throw new Error("기초금액은 0보다 커야 합니다.");
+        }
+        if (aValue >= basis) {
+          throw new Error("A값 합계는 기초금액보다 작아야 합니다.");
+        }
+
+        const fraction = recommendedAmountFraction(basis, aValue, rate, range);
+        const amount = ceilDivide(fraction.numerator, fraction.denominator) - 1n;
+        if (amount <= 0n) {
+          throw new Error("입력값으로 유효한 투찰금액을 계산할 수 없습니다.");
+        }
+
+        currentRecommendedAmount = amount;
+        amountElement.textContent = formatWon(amount);
+        amountElement.classList.remove("is-empty");
+        resultWords.textContent = formatKoreanAmount(amount);
+        bidRatioElement.textContent = formatRatioPercent(amount, basis);
+        copyButton.disabled = false;
+      } catch (error) {
+        currentRecommendedAmount = null;
+        amountElement.textContent = "계산할 수 없습니다";
+        amountElement.classList.add("is-empty");
+        resultWords.textContent = "";
+        bidRatioElement.textContent = "-";
+        copyButton.disabled = true;
+        errorElement.textContent = error instanceof Error ? error.message : "입력값을 확인하세요.";
+      }
+    });
+
+    copyButton.addEventListener("click", async () => {
+      if (currentRecommendedAmount === null) {
+        return;
+      }
+      const text = currentRecommendedAmount.toString();
+      try {
+        await navigator.clipboard.writeText(text);
+        copyButton.textContent = "복사됨";
+        window.setTimeout(() => {
+          copyButton.textContent = "금액 복사";
+        }, 1200);
+      } catch {
+        errorElement.textContent = "브라우저에서 복사를 허용하지 않았습니다.";
+      }
+    });
+
+    loadAdminSettings();
+  </script>
+</body>
+</html>

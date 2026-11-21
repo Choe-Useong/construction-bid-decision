@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>투찰가 계산기</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f4f6f8;
+      --surface: #ffffff;
+      --text: #17202a;
+      --muted: #66717d;
+      --line: #d9dee4;
+      --line-strong: #bcc5cf;
+      --accent: #176b4d;
+      --accent-hover: #11563d;
+      --accent-soft: #e8f3ee;
+      --warning: #8a5a00;
+      --warning-bg: #fff7df;
+      --danger: #b42318;
+      --shadow: 0 12px 32px rgba(23, 32, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      letter-spacing: 0;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background: var(--page);
+      color: var(--text);
+      font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .app-header {
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .header-inner,
+    main {
+      width: min(100% - 32px, 1040px);
+      margin: 0 auto;
+    }
+
+    .header-inner {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 750;
+    }
+
+    .strategy-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    main {
+      padding: 32px 0 48px;
+    }
+
+    .scope-band {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border: 1px solid #ead8aa;
+      border-radius: 6px;
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .scope-title {
+      margin: 0 0 3px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .scope-text {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .scope-code {
+      flex: 0 0 auto;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .calculator {
+      display: grid;
+      grid-template-columns: minmax(300px, 0.9fr) minmax(360px, 1.1fr);
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .input-pane,
+    .result-pane {
+      min-width: 0;
+      padding: 28px;
+    }
+
+    .input-pane {
+      border-right: 1px solid var(--line);
+    }
+
+    .pane-heading {
+      margin: 0 0 22px;
+      font-size: 16px;
+      font-weight: 750;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .unit {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    input {
+      width: 100%;
+      height: 46px;
+      padding: 0 42px 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      outline: none;
+      color: var(--text);
+      background: #fff;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    input[aria-invalid="true"] {
+      border-color: var(--danger);
+    }
+
+    .input-suffix {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 4px 0 22px;
+    }
+
+    .preset {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #f8fafb;
+    }
+
+    .preset-label {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .preset-value {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .calculate-button {
+      width: 100%;
+      height: 46px;
+      border: 0;
+      border-radius: 5px;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 750;
+      transition: background 120ms ease;
+    }
+
+    .calculate-button:hover {
+      background: var(--accent-hover);
+    }
+
+    .calculate-button:focus-visible,
+    .copy-button:focus-visible {
+      outline: 3px solid rgba(23, 107, 77, 0.24);
+      outline-offset: 2px;
+    }
+
+    .error-message {
+      min-height: 20px;
+      margin: 10px 0 0;
+      color: var(--danger);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .result-pane {
+      display: flex;
+      flex-direction: column;
+      background: #fbfcfc;
+    }
+
+    .result-label {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .amount-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 52px;
+      margin-bottom: 24px;
+    }
+
+    .recommended-amount {
+      min-width: 0;
+      margin: 0;
+      overflow-wrap: anywhere;
+      font-size: clamp(29px, 4vw, 42px);
+      line-height: 1.15;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .recommended-amount.is-empty {
+      color: #9aa3ad;
+    }
+
+    .copy-button {
+      flex: 0 0 auto;
+      min-width: 76px;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .copy-button:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+    }
+
+    .metric {
+      min-height: 84px;
+      padding: 14px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .metric-name {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .metric-value {
+      display: block;
+      overflow-wrap: anywhere;
+      font-size: 15px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .method-note {
+      margin-top: auto;
+      padding-top: 22px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 760px) {
+      .header-inner {
+        min-height: 76px;
+        align-items: flex-start;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+      }
+
+      .strategy-status {
+        white-space: normal;
+      }
+
+      main {
+        padding-top: 20px;
+      }
+
+      .scope-band {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .calculator {
+        grid-template-columns: 1fr;
+      }
+
+      .input-pane {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .input-pane,
+      .result-pane {
+        padding: 22px;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .header-inner,
+      main {
+        width: min(100% - 20px, 1040px);
+      }
+
+      .preset-row,
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .amount-row {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <h1>투찰가 계산기</h1>
+      <div class="strategy-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>18개월 감쇠 · 데이터 기준 2026-06-30</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="scope-band" aria-label="적용 범위">
+      <div>
+        <p class="scope-title">검증된 적용 범위</p>
+        <p class="scope-text">강원 · 철근콘크리트공사업 · 추정가격 1억원 미만 · 복수예가 15개 중 4개</p>
+      </div>
+      <div class="scope-code">±3.000%</div>
+    </section>
+
+    <section class="calculator" aria-label="투찰가 계산">
+      <form class="input-pane" id="calculator-form" novalidate>
+        <h2 class="pane-heading">공고 금액</h2>
+
+        <div class="field">
+          <label for="basis-amount">
+            <span>기초금액</span>
+            <span class="unit">정수 원</span>
+          </label>
+          <div class="input-wrap">
+            <input id="basis-amount" name="basisAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="form-error">
+            <span class="input-suffix">원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="a-value-total">
+            <span>A값 합계</span>
+            <span class="unit">미적용 시 0</span>
+          </label>
+          <div class="input-wrap">
+            <input id="a-value-total" name="aValueTotal" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="form-error">
+            <span class="input-suffix">원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="lower-rate">
+            <span>낙찰하한율</span>
+            <span class="unit">공고 표기값</span>
+          </label>
+          <div class="input-wrap">
+            <input id="lower-rate" name="lowerRate" type="text" inputmode="decimal" autocomplete="off" value="87.745" aria-describedby="form-error">
+            <span class="input-suffix">%</span>
+          </div>
+        </div>
+
+        <div class="preset-row" aria-label="고정 전략값">
+          <div class="preset">
+            <span class="preset-label">예비가격 범위</span>
+            <span class="preset-value">-3.000% ~ +3.000%</span>
+          </div>
+          <div class="preset">
+            <span class="preset-label">선택 위치 q</span>
+            <span class="preset-value">0.344</span>
+          </div>
+        </div>
+
+        <button class="calculate-button" type="submit">추천 투찰가 계산</button>
+        <p class="error-message" id="form-error" role="alert" aria-live="polite"></p>
+      </form>
+
+      <section class="result-pane" aria-live="polite">
+        <p class="result-label">추천 투찰금액</p>
+        <div class="amount-row">
+          <p class="recommended-amount is-empty" id="recommended-amount">입력 대기</p>
+          <button class="copy-button" id="copy-button" type="button" disabled>금액 복사</button>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <span class="metric-name">기초금액 대비</span>
+            <span class="metric-value" id="bid-ratio">-</span>
+          </div>
+          <div class="metric">
+            <span class="metric-name">선택 위치</span>
+            <span class="metric-value">q = 0.344</span>
+          </div>
+          <div class="metric">
+            <span class="metric-name">진하한 최솟값</span>
+            <span class="metric-value" id="floor-min">-</span>
+          </div>
+          <div class="metric">
+            <span class="metric-name">진하한 최댓값</span>
+            <span class="metric-value" id="floor-max">-</span>
+          </div>
+        </div>
+
+        <p class="method-note">최종 금액은 백테스트와 동일하게 선택 기준금액을 원 단위로 올림한 뒤 1원을 뺀 값입니다.</p>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const STRATEGY_Q_NUMERATOR = 344n;
+    const STRATEGY_Q_DENOMINATOR = 1000n;
+    const RATE_PERCENT_DENOMINATOR = 100n;
+    const RANGE_PERCENT_DENOMINATOR = 100n;
+    const RANGE_START_NUMERATOR = -3n;
+    const RANGE_END_NUMERATOR = 3n;
+
+    const form = document.getElementById("calculator-form");
+    const basisInput = document.getElementById("basis-amount");
+    const aValueInput = document.getElementById("a-value-total");
+    const lowerRateInput = document.getElementById("lower-rate");
+    const errorElement = document.getElementById("form-error");
+    const amountElement = document.getElementById("recommended-amount");
+    const bidRatioElement = document.getElementById("bid-ratio");
+    const floorMinElement = document.getElementById("floor-min");
+    const floorMaxElement = document.getElementById("floor-max");
+    const copyButton = document.getElementById("copy-button");
+
+    let currentRecommendedAmount = null;
+
+    function parseWon(raw, label) {
+      const normalized = raw.replaceAll(",", "").trim();
+      if (!/^\d+$/.test(normalized)) {
+        throw new Error(`${label}은 정수 원 단위로 입력하세요.`);
+      }
+      return BigInt(normalized);
+    }
+
+    function parsePositiveDecimal(raw, label) {
+      const normalized = raw.replaceAll(",", "").trim();
+      if (!/^\d+(\.\d+)?$/.test(normalized)) {
+        throw new Error(`${label}을 숫자로 입력하세요.`);
+      }
+      const [integerPart, fractionPart = ""] = normalized.split(".");
+      const denominator = 10n ** BigInt(fractionPart.length);
+      const numerator = BigInt(integerPart + fractionPart);
+      if (numerator <= 0n) {
+        throw new Error(`${label}은 0보다 커야 합니다.`);
+      }
+      return { numerator, denominator };
+    }
+
+    function ceilDivide(numerator, denominator) {
+      if (numerator < 0n || denominator <= 0n) {
+        throw new Error("금액 계산 범위가 올바르지 않습니다.");
+      }
+      return (numerator + denominator - 1n) / denominator;
+    }
+
+    function floorAmountFraction(basis, aValue, rate, rangeNumerator) {
+      const plannedDenominator = RANGE_PERCENT_DENOMINATOR;
+      const plannedNumerator = basis * (
+        RANGE_PERCENT_DENOMINATOR + rangeNumerator
+      );
+      const differenceNumerator = plannedNumerator - aValue * plannedDenominator;
+      const denominator = plannedDenominator * rate.denominator * RATE_PERCENT_DENOMINATOR;
+      const numerator = (
+        aValue * denominator
+        + differenceNumerator * rate.numerator
+      );
+      return { numerator, denominator };
+    }
+
+    function recommendedAmountFraction(basis, aValue, rate) {
+      const plannedDenominator = (
+        RANGE_PERCENT_DENOMINATOR * STRATEGY_Q_DENOMINATOR
+      );
+      const rangeWidth = RANGE_END_NUMERATOR - RANGE_START_NUMERATOR;
+      const plannedFactorNumerator = (
+        (RANGE_PERCENT_DENOMINATOR + RANGE_START_NUMERATOR)
+          * STRATEGY_Q_DENOMINATOR
+        + rangeWidth * STRATEGY_Q_NUMERATOR
+      );
+      const plannedNumerator = basis * plannedFactorNumerator;
+      const differenceNumerator = plannedNumerator - aValue * plannedDenominator;
+      const denominator = plannedDenominator * rate.denominator * RATE_PERCENT_DENOMINATOR;
+      const numerator = (
+        aValue * denominator
+        + differenceNumerator * rate.numerator
+      );
+      return { numerator, denominator };
+    }
+
+    function formatWon(value) {
+      return `${value.toLocaleString("ko-KR")}원`;
+    }
+
+    function formatRationalWon(fraction, decimalPlaces = 2) {
+      const scale = 10n ** BigInt(decimalPlaces);
+      let scaled = (
+        fraction.numerator * scale + fraction.denominator / 2n
+      ) / fraction.denominator;
+      const integerPart = scaled / scale;
+      const fractionPart = (scaled % scale).toString().padStart(decimalPlaces, "0");
+      return `${integerPart.toLocaleString("ko-KR")}.${fractionPart}원`;
+    }
+
+    function formatRatioPercent(amount, basis) {
+      const scale = 100000n;
+      const scaled = (amount * 100n * scale + basis / 2n) / basis;
+      const integerPart = scaled / scale;
+      const fractionPart = (scaled % scale).toString().padStart(5, "0");
+      return `${integerPart}.${fractionPart}%`;
+    }
+
+    function setInvalid(input, invalid) {
+      input.setAttribute("aria-invalid", invalid ? "true" : "false");
+    }
+
+    function clearValidation() {
+      errorElement.textContent = "";
+      setInvalid(basisInput, false);
+      setInvalid(aValueInput, false);
+      setInvalid(lowerRateInput, false);
+    }
+
+    function calculate() {
+      clearValidation();
+      let basis;
+      let aValue;
+      let rate;
+      try {
+        basis = parseWon(basisInput.value, "기초금액");
+      } catch (error) {
+        setInvalid(basisInput, true);
+        throw error;
+      }
+      try {
+        aValue = parseWon(aValueInput.value, "A값 합계");
+      } catch (error) {
+        setInvalid(aValueInput, true);
+        throw error;
+      }
+      try {
+        rate = parsePositiveDecimal(lowerRateInput.value, "낙찰하한율");
+      } catch (error) {
+        setInvalid(lowerRateInput, true);
+        throw error;
+      }
+      if (basis <= 0n) {
+        setInvalid(basisInput, true);
+        throw new Error("기초금액은 0보다 커야 합니다.");
+      }
+      if (aValue >= basis) {
+        setInvalid(aValueInput, true);
+        throw new Error("A값 합계는 기초금액보다 작아야 합니다.");
+      }
+      if (rate.numerator >= 100n * rate.denominator) {
+        setInvalid(lowerRateInput, true);
+        throw new Error("낙찰하한율은 100%보다 작아야 합니다.");
+      }
+
+      const target = recommendedAmountFraction(basis, aValue, rate);
+      const recommended = ceilDivide(target.numerator, target.denominator) - 1n;
+      const floorMinimum = floorAmountFraction(
+        basis, aValue, rate, RANGE_START_NUMERATOR
+      );
+      const floorMaximum = floorAmountFraction(
+        basis, aValue, rate, RANGE_END_NUMERATOR
+      );
+
+      currentRecommendedAmount = recommended;
+      amountElement.textContent = formatWon(recommended);
+      amountElement.classList.remove("is-empty");
+      bidRatioElement.textContent = formatRatioPercent(recommended, basis);
+      floorMinElement.textContent = formatRationalWon(floorMinimum);
+      floorMaxElement.textContent = formatRationalWon(floorMaximum);
+      copyButton.disabled = false;
+    }
+
+    function formatMoneyInput(event) {
+      const input = event.currentTarget;
+      const digits = input.value.replace(/\D/g, "");
+      input.value = digits ? BigInt(digits).toLocaleString("ko-KR") : "";
+    }
+
+    basisInput.addEventListener("input", formatMoneyInput);
+    aValueInput.addEventListener("input", formatMoneyInput);
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      try {
+        calculate();
+      } catch (error) {
+        currentRecommendedAmount = null;
+        amountElement.textContent = "계산 불가";
+        amountElement.classList.add("is-empty");
+        bidRatioElement.textContent = "-";
+        floorMinElement.textContent = "-";
+        floorMaxElement.textContent = "-";
+        copyButton.disabled = true;
+        errorElement.textContent = error instanceof Error
+          ? error.message
+          : "입력값을 확인하세요.";
+      }
+    });
+
+    copyButton.addEventListener("click", async () => {
+      if (currentRecommendedAmount === null) {
+        return;
+      }
+      const text = currentRecommendedAmount.toString();
+      try {
+        await navigator.clipboard.writeText(text);
+        copyButton.textContent = "복사됨";
+        window.setTimeout(() => {
+          copyButton.textContent = "금액 복사";
+        }, 1200);
+      } catch {
+        copyButton.textContent = "복사 실패";
+      }
+    });
+  </script>
+</body>
+</html>
