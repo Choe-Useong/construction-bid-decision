@@ -19,6 +19,9 @@ downloads/
 attachments/
 tmp/
 *.csv
+!/docs/notice-example.csv
+!/docs/position-scores.csv
+!/docs/july-results.csv
 *.parquet
 *.xlsx
 *.xls

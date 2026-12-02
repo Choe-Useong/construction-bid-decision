@@ -1,0 +1,3 @@
+start,end_exclusive,strategy,position_fraction,rows,below_floor,interval_hits,above_competitor
+2026-07-01,2026-08-01,decay_18m_expanding,0.344,30,24,3,3
+2026-07-01,2026-08-01,initial_history_fixed,0.309,30,26,2,2
